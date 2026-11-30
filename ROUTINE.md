@@ -139,6 +139,27 @@ Note pratiche raccolte il 09/11:
   `pick_skills.py` (score 21 e 19). Lo script non sa del 422. Conviene ricordarselo e
   non riverificarli ogni settimana: se un repo ha dato 422 una volta, si salta.
 
+- **30/11/2026 — verificare anche la DATA DI PUSH, non solo l'esistenza.** Sei candidati
+  verificati con `repo:owner/name`: **tutti e sei esistono**, nessun 422. Ma
+  `zircote/workflows-plugin` (score 11), che era in lista, risultava `pushed_at`
+  **2026-07-19**, cioe' fermo da oltre quattro mesi: scartato e sostituito con
+  `costajohnt/oss-autopilot` (push del 29/11). `repo:` restituisce `pushed_at` e
+  `created_at` nella stessa chiamata che serve a escludere il 422, quindi **il filtro
+  sull'abbandono costa zero**: conviene leggere sempre entrambi i campi. Scelte finali:
+  `jungjaehoon-lifegamez/MAMA` (push 26/11), `garrytan/gstack` (push 30/11),
+  `costajohnt/oss-autopilot` (push 29/11).
+- **30/11/2026 — i candidati 422 noti sono tornati ancora.** `avifenesh/agentsys` (21) e
+  `maxritter/claude-codepro` (19) erano **di nuovo** in cima, come previsto dalla nota
+  del 23/11: saltati senza riverificarli. La regola "se un repo ha dato 422 una volta,
+  si salta" ha funzionato e ha risparmiato due chiamate.
+- **30/11/2026 — le voci "From Anthropic" e "Start Here" vanno scartate per profilo.**
+  Il ranking mette in cima `Steering Claude Code...` (21) e `How Claude Code Works` (17),
+  che sono **post di blog e docs**, non risorse installabili, piu' `explore-claude-code`
+  (16) e `Claude Code: Everything You Need to Know` (13) in categoria "Start Here".
+  Il prompt chiede esplicitamente di privilegiare cio' che si installa e usa davvero
+  rispetto alle guide introduttive: queste categorie sono da saltare a vista, non da
+  valutare. Lo score non lo sa.
+
 ## Watchlist — repo e autori da controllare sempre
 
 La ricerca per keyword su GitHub è inaffidabile per la scoperta: ordina per
@@ -177,6 +198,21 @@ Ma il percorso per leggerlo è uno solo:
 | `WebFetch` su `/posts` | HTTP 404 |
 
 Quindi: **usare `urllib` da Python, non `curl` e non `WebFetch`.**
+
+**30/11/2026 — quarta esecuzione con la sezione prodotta, nessuna sorpresa.**
+`urllib` su `/posts` ha dato 2.18 MB e **37 post** con date affidabili. Un solo post in
+finestra: *Armin Ronacher and Mario Zechner on Coding With Agents* (24/11, video 47 min).
+Per i due recuperi la riserva utile si sta assottigliando: restano per la maggior parte
+le skill del **08/07/2026** (un blocco di ~12 voci con la stessa data) piu' `/pr` e
+`/retro` del 05/10, che sono state scelte perche' le piu' recenti fra le non inviate.
+**I `skill-changelog` sono da trattare come obsoleti fra loro**: `handoff-prototype-review`
+(05/11), `v1-announcement` (18/06), `v1-1` (08/07) e `v12` (05/08) sono tutti superati da
+`v13` (05/10), quindi vanno scartati come recuperi e non contano nel pool. Da escludere
+sempre anche i `type` `workshop` (`ai-coding-crash-course`, URL piatta 404) e `cohort`
+(`software-factories-for-real-engineers-xdy1m`, e' un corso a pagamento).
+Nota pratica: la pagina del singolo post espone `datePublished` e `description` nel
+JSON-LD (`"@type":"BlogPosting"`), piu' il comando `npx skills@latest add ...` per le
+skill — materiale migliore per il brief che il corpo della pagina, ed e' una sola GET.
 
 ### Come estrarre l'elenco dei post con le date
 
@@ -503,6 +539,18 @@ pushare lo stato su un branch diverso**: forkerebbe la memoria e la settimana
 dopo la routine riproporrebbe le stesse skill, che è esattamente il guasto che
 questo repo esiste per prevenire.
 
+### 30/11/2026 — settima volta, invariata
+
+Il container e' partito su `claude/sleepy-curie-6ny0gf` con **solo `README.md`** e
+`main` fermo a `Initial commit`: il caso normale, settima volta documentata.
+`git ls-remote --heads origin` ha mostrato subito 8 rami con
+`claude/blissful-ptolemy-zkpqg5` e `claude/sleepy-curie-dp2clr` sullo **stesso** SHA
+(`72e7330`), cioe' il doppio push del 23/11 aveva funzionato. `git fetch origin
+claude/blissful-ptolemy-zkpqg5` + `checkout -B` e via. I ledger contenevano le voci
+del 23/11 (ultima `Data Invio` esattamente di sette giorni prima): nessun recupero.
+Nota: il branch designato era **vergine** (solo `Initial commit`), quindi anche qui
+si pusha lo stesso commit su entrambi i riferimenti.
+
 ## Limiti dell'ambiente (verificati il 24/08/2026)
 
 0. **La classificazione di sicurezza di auto mode può andare in timeout** e
@@ -570,6 +618,29 @@ questo repo esiste per prevenire.
    `claude.com/blog/building-verification-loops-in-claude-code-with-skills` era
    leggibile. Quindi la regola del 19/10 ("i post vecchi restano su claude.com")
    vale ancora e torna utile come link di sfondo.
+
+   **30/11/2026 — il metodo data-vicino-al-titolo regge, ma lo slug puo' mancare.**
+   L'indice ha dato **13 occorrenze di data** (post dal 10/11 al 24/11) con i titoli
+   corretti: il metodo del 23/11 funziona ed e' da considerare stabile. Tre post in
+   finestra e pertinenti: *MCP servers can now ship skills, run tasks, and more with
+   Claude* (24/11), *Open the artifacts you use every day...* (24/11) e *Introducing
+   Claude Ship* (23/11). **Ma la regex sugli `href` ha dato solo 2 slug, entrambi
+   fuori finestra** (`chaos-loop-claude-docs-launch`,
+   `how-the-claude-code-team-thinks-about-verification`, i due post del 16-17/11 gia'
+   coperti il 23/11): per i post del 24/11 **non c'e' nessuno slug nell'HTML**, ne'
+   via `href`, ne' via `claude.com/blog/`, ne' via `"slug":"..."`. Cercare la stringa
+   del titolo nell'HTML e guardare i 2500 caratteri intorno non produce alcun link.
+   Quindi: **titolo e data si ottengono, il link diretto no.** In quel caso linkare
+   l'indice `https://claude.com/blog` e dirlo. `WebSearch` sui titoli nuovi non
+   aiuta: il 30/11 su *MCP servers can now ship skills* ha restituito solo post
+   omonimi vecchi e commentari di terzi, e su *Introducing Claude Ship* **niente**
+   (troppo recente per gli indici). Per Claude Ship e' stata messa in mail una voce
+   dichiaratamente non verificata, in "Altro, in breve".
+   **Il contro-rimedio che ha funzionato:** le due feature annunciate il 24/11
+   erano entrambe nel changelog e nei docs, con date e dettagli. Quando il blog
+   annuncia una feature di prodotto, **la sostanza sta nel changelog e nei docs**:
+   cercarla li' invece di inseguire il post. Vale solo per le feature, non per i
+   post di opinione o i case study, che restano irraggiungibili.
 
    **Procedura da ora:** prendere titoli e date dall'indice col metodo
    data-vicino-al-titolo, filtrare sul profilo, e per il *contenuto* ripiegare su
@@ -663,6 +734,16 @@ questo repo esiste per prevenire.
    piu' economico di evitare i doppioni al bordo della finestra**, e serve anche a non
    ripetere le stesse formule.
 
+   **30/11/2026 — finestra piccola, e la conferma che rileggere la mail precedente serve.**
+   Solo **due** release in finestra (2.1.331 del 23/11 e 2.1.332 del 25/11), 285 voci,
+   **99** pertinenti con la stessa regex (35%, in linea col 25-30% noto). La release
+   2.1.331 e' del **23/11**, cioe' il giorno dell'esecuzione precedente: il rischio di
+   doppione al bordo era reale. `mcp__Gmail__search_threads` con
+   `subject:"Claude Code Digest" newer_than:12d` ha mostrato nello **snippet** stesso
+   «956 voci di changelog in cinque release (2.1.326 → 2.1.330)»: boundary risolto
+   senza nemmeno aprire il messaggio con `get_message`. **Lo snippet della search basta
+   quasi sempre** — e' il controllo piu' economico che esista, un solo tool call.
+
 5. **Il `CHANGELOG.md` grezzo non ha date, la pagina docs sì.**
    `raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md` elenca le
    versioni ma non quando sono uscite: da solo non permette di applicare la
@@ -736,6 +817,9 @@ questo repo esiste per prevenire.
    w13-w37 senza w31), e `2026-w44`...`2026-w48` tutte a 404. **Tredicesima**
    esecuzione consecutiva senza contributo. Trattamento invariato: una sonda sola
    e una riga di copertura parziale in fondo alla mail.
+   Il 30/11/2026 (ISO week 49) idem: indice **sempre a `2026-w37`** (24 settimane,
+   w13-w37 senza w31), e `2026-w45`...`2026-w49` tutte a 404. **Quattordicesima**
+   esecuzione consecutiva senza contributo. Trattamento invariato.
    Morale invariata: la pagina della settimana corrente non c'e' quasi mai.
    Controllarla, ma ricavare la sostanza dal changelog grezzo, che e' completo e
    datato.

@@ -39,3 +39,6 @@ security-5baab2f2,Agent Guard,https://github.com/JeongJaeSoon/agent-guard,Securi
 f6921b9b,Pinpoint,https://github.com/gowtham012/pinpoint,Design & UI/UX,2026-11-23,
 ab7c7ed3,Agents Can Communicate (ACC),https://github.com/automatis-tools/agents-can-communicate,"Providers, Runtime & Integration Infrastructure",2026-11-23,
 lint-e905d9a0,BlockWatch,https://github.com/mennanov/blockwatch,Linting,2026-11-23,
+memory-991538fc,MAMA,https://github.com/jungjaehoon-lifegamez/MAMA,Memory & Context Persistence,2026-11-30,
+orchestration-b22ad9f6,gstack,https://github.com/garrytan/gstack,Agent Orchestration,2026-11-30,
+18e61dac,OSS Autopilot,https://github.com/costajohnt/oss-autopilot,Open Source Contribution & Maintenance,2026-11-30,
