@@ -29,8 +29,8 @@ ma non pusha il ledger, la settimana dopo le riproporrà.
 Nota su `check_sources.py`: ogni fonte ha nella tabella `SOURCES` un flag
 `expected` che è la **baseline documentata qui**. Dal 14/09/2026 tutte e sei
 sono a `True`, perché tutte risultano raggiungibili (riconfermato il 28/09/2026,
-il 05/10/2026, il 12/10/2026, il 19/10/2026, il 02/11/2026, il 09/11/2026, il 16/11/2026 e il
-23/11/2026: sei OK su sei, nessuna sorpresa).
+il 05/10/2026, il 12/10/2026, il 19/10/2026, il 02/11/2026, il 09/11/2026, il 16/11/2026, il
+23/11/2026, il 30/11/2026 e il 07/12/2026: sei OK su sei, nessuna sorpresa).
 
 **Il falso OK sul blog, con una correzione (19/10/2026).** La regola "i post sono
 su `claude.dev` e `claude.com/blog/<slug>` da' 404" vale per i post **nuovi**, non
@@ -152,6 +152,18 @@ Note pratiche raccolte il 09/11:
   `maxritter/claude-codepro` (19) erano **di nuovo** in cima, come previsto dalla nota
   del 23/11: saltati senza riverificarli. La regola "se un repo ha dato 422 una volta,
   si salta" ha funzionato e ha risparmiato due chiamate.
+- **07/12/2026 — il filtro sulla data di push ha pagato di nuovo, e i 422 noti sono tornati.**
+  Sei candidati verificati con `repo:owner/name`: **tutti e sei esistono**, nessun 422. Ma
+  `gmr/claude-status` (score 10) risultava `pushed_at` **2026-07-29**, fermo da oltre quattro
+  mesi: scartato senza nemmeno valutarlo nel merito. Conferma la regola del 30/11: leggere
+  sempre `pushed_at` nella stessa chiamata che esclude il 422. I tre scelti erano tutti
+  freschissimi (`edonadei/caliper` push **06/12**, `wei18/Upkeep` 04/12, `serpro69/capy` 02/12).
+  `avifenesh/agentsys` (21) e `maxritter/claude-codepro` (19) erano **ancora** in cima: saltati
+  senza riverificarli, terza volta che la regola risparmia due chiamate.
+- **07/12/2026 — un candidato si scarta anche perche' lo conosci gia'.** `obra/superpowers`
+  (score 18) non e' nel ledger e sarebbe stato legittimo, ma e' **nella watchlist**: cioe' una
+  fonte che l'utente segue gia' per conto suo. Proporglielo come "scoperta" e' sprecare uno dei
+  tre slot. Regola nuova: **i repo della watchlist non sono candidati skill.**
 - **30/11/2026 — le voci "From Anthropic" e "Start Here" vanno scartate per profilo.**
   Il ranking mette in cima `Steering Claude Code...` (21) e `How Claude Code Works` (17),
   che sono **post di blog e docs**, non risorse installabili, piu' `explore-claude-code`
@@ -213,6 +225,28 @@ sempre anche i `type` `workshop` (`ai-coding-crash-course`, URL piatta 404) e `c
 Nota pratica: la pagina del singolo post espone `datePublished` e `description` nel
 JSON-LD (`"@type":"BlogPosting"`), piu' il comando `npx skills@latest add ...` per le
 skill — materiale migliore per il brief che il corpo della pagina, ed e' una sola GET.
+
+Il 07/12/2026 **nessun post in finestra**: l'indice e' sempre a **37** voci e l'ultimo post
+resta quello del 24/11, gia' mandato. Dopo la ripresa del 18-24/11 si torna alla normalita':
+una frase in mail e basta. Applicando il filtro per `type` (via `workshop`, `cohort` e
+`skill-changelog`) il pool fuori ledger era di **4** candidati: `skills-teach`,
+`skills-grilling`, `skills-grill-with-docs` e `skills-prototype`. Mandati `skills-prototype` e
+`skills-grill-with-docs` (entrambi verificati con una GET, 200); ledger a **32** voci, restano
+**2** arretrati buoni, quindi **l'esaurimento e' atteso alla prossima esecuzione o a quella
+dopo**. Quando capita: la sezione si omette, niente ripescaggi, e non va annunciato ogni
+settimana.
+
+**07/12/2026 — la data dell'indice e quella della pagina possono divergere di mesi.**
+`skills-prototype` ha `published_at_timestamp` = **2026-07-06** nell'indice di `/posts`, ma il
+JSON-LD della pagina dice `datePublished` **2026-05-13**: quasi due mesi di differenza (per
+`skills-grill-with-docs` lo scarto e' di un giorno, 08/07 contro 07/07). Nessuna delle due
+rompe la finestra di 7 giorni, ma per il **ledger** conviene registrare la data della pagina,
+che e' la fonte di prima mano. Il criterio di scelta che ha funzionato questa volta e' un
+terzo, dopo "appaiare all'arretrato gia' mandato" e "mandare il prerequisito": **appaiare
+all'attivita' della settimana a monte** — `/prototype` perche' `/wayfinder` ha iniziato a
+lasciargli definire i ticket di prototipo in settimana, `/grill-with-docs` perche' `/grilling`
+e `/improve-codebase-architecture` sono state toccate. Un arretrato che il repo sta muovendo
+adesso non si legge come un arretrato.
 
 ### Come estrarre l'elenco dei post con le date
 
@@ -416,6 +450,24 @@ quattro esecuzioni precedenti. Su `anthropics/claude-code` i 74 commit in finest
 quasi tutti `actions-user` con messaggio `chore: Update mods/`: rumore, ma indica che i
 mod built-in vengono aggiornati di continuo (questa settimana e' uscito `easel`).
 
+Il 07/12/2026 **quinta conferma, la piu' netta di tutte**: `track_mp_skills.py` diceva ancora
+**1.3.2** (niente da registrare), ma `gh api search/commits` su
+`repo:mattpocock/skills committer-date:>2026-11-30` ha dato **19 commit**, tutti di `mattpocock`,
+con una direzione di fondo chiara e nuova: **il glossario si spacca per bounded context**
+(`GLOSSARY-MAP` offerto da `setup-matt-pocock-skills` #1550, i docs che dicono quando serve
+#1552, `domain-modeling` e setup che linkano Fowler #1551, `teach` che butta un
+`GLOSSARY-FORMAT.md` orfano #1565). Piu': `code-review` rivede anche il lavoro non committato
+(#1532); `implement-spec` delega tutto il lavoro manuale, debugging compreso (#1556), commenta
+i report di review sulla PR (#1537) e riscrive il corpo della PR prima del ready (#1546);
+`grilling` non fa domande mentre i subagent esplorano (#1553); `handoff` data il documento e
+avvisa che le sue affermazioni invecchiano (#1554); `wayfinder` lascia che `prototype` definisca
+i ticket di prototipo (#1549). **Lo script da solo avrebbe detto "niente" per la quinta volta su
+sette.** A questo punto il doppio controllo non e' una precauzione: e' il passo principale, e
+`track_mp_skills.py` serve solo a sapere se qualcosa e' stato *rilasciato*.
+`repo:obra/superpowers`: **zero** commit in finestra (come il 16/11 e il 23/11). Su
+`hesreallyhim/awesome-claude-code` i 61 commit in finestra erano **tutti** bot: sesta settimana
+di fila senza novita' di tassonomia — non vale piu' spenderci la chiamata ogni settimana.
+
 Il 19/10/2026 il doppio controllo e' stato **negativo da entrambe le parti**:
 `track_mp_skills.py` dava ancora 1.3.1 e `search_commits` con
 `repo:mattpocock/skills committer-date:>2026-10-12` restituiva `total_count: 0`.
@@ -551,6 +603,16 @@ del 23/11 (ultima `Data Invio` esattamente di sette giorni prima): nessun recupe
 Nota: il branch designato era **vergine** (solo `Initial commit`), quindi anche qui
 si pusha lo stesso commit su entrambi i riferimenti.
 
+### 07/12/2026 — ottava volta, invariata
+
+Il container e' partito su `claude/sleepy-curie-i24s3y` con **solo `README.md`** e `main` fermo
+a `Initial commit`: il caso normale, ottava volta documentata. `git ls-remote --heads origin` ha
+mostrato 9 rami con `claude/blissful-ptolemy-zkpqg5` e `claude/sleepy-curie-6ny0gf` sullo
+**stesso** SHA (`024da8b`), cioe' il doppio push del 30/11 aveva funzionato. `git fetch origin
+claude/blissful-ptolemy-zkpqg5` + `checkout -B` e via. I ledger contenevano le voci del 30/11
+(ultima `Data Invio` esattamente di sette giorni prima): nessun recupero. Il branch designato
+era **vergine**, quindi anche qui si pusha lo stesso commit su entrambi i riferimenti.
+
 ## Limiti dell'ambiente (verificati il 24/08/2026)
 
 0. **La classificazione di sicurezza di auto mode può andare in timeout** e
@@ -641,6 +703,18 @@ si pusha lo stesso commit su entrambi i riferimenti.
    annuncia una feature di prodotto, **la sostanza sta nel changelog e nei docs**:
    cercarla li' invece di inseguire il post. Vale solo per le feature, non per i
    post di opinione o i case study, che restano irraggiungibili.
+
+   **07/12/2026 — quarta settimana col metodo data-vicino-al-titolo, e ancora zero slug.**
+   L'indice (557 KB) ha dato **13 occorrenze di data** con i titoli corretti, post dal 23/11 al
+   03/12, ed **entrambe** le regex sugli slug (`claude.dev/blog/<slug>` e `href="/blog/<slug>"`)
+   hanno restituito **zero**. Quindi: titolo e data si', link diretto no — si linka l'indice e
+   si dice. Il metodo e' stabile, il buco sugli slug lo e' altrettanto. Quattro post in finestra,
+   di cui **uno solo** pertinente al profilo (*Containing AI agents with honeytokens*, 03/12);
+   gli altri erano business value di Claude Code, AWS/Bedrock e Claude projects per
+   Team/Enterprise. Attenzione a un errore di parsing nuovo: nell'HTML alcune card hanno la
+   **descrizione al posto del titolo** (es. «Start one conversation, and Claude runs the work in
+   parallel threads.» per il 30/11), e il titolo vicino appartiene a un'altra card. Se una voce
+   sembra una frase di marketing invece di un titolo, non e' un titolo: verificarla o scartarla.
 
    **Procedura da ora:** prendere titoli e date dall'indice col metodo
    data-vicino-al-titolo, filtrare sul profilo, e per il *contenuto* ripiegare su
@@ -744,6 +818,19 @@ si pusha lo stesso commit su entrambi i riferimenti.
    senza nemmeno aprire il messaggio con `get_message`. **Lo snippet della search basta
    quasi sempre** — e' il controllo piu' economico che esista, un solo tool call.
 
+   **07/12/2026 — finestra grande (cinque release) e lo snippet Gmail NON basta sempre.**
+   In finestra: 2.1.333 (30/11), 2.1.334 (01/12), 2.1.335 e 2.1.336 (03/12), 2.1.337 (04/12):
+   **978 voci**, **357** pertinenti con la stessa regex (36%, in linea col 25-35% noto). La
+   2.1.333 e' del **30/11**, cioe' il giorno dell'esecuzione precedente, quindi il rischio di
+   doppione al bordo era massimo. Ma lo **snippet** di `search_threads` questa volta mostrava
+   solo l'apertura della mail, non il conteggio delle release: e' servito `get_message` per
+   leggere la riga «2.1.331 (23/11) e 2.1.332 (25/11) ... il digest precedente si era fermato
+   a 2.1.330». Morale: **lo snippet e' il controllo piu' economico ma non e' affidabile**, e la
+   fonte piu' rapida e' stata questa stessa `ROUTINE.md`, che annota ogni settimana le release
+   coperte. **Continuare ad annotarle qui**, cosi' il boundary si risolve a costo zero.
+   Secondo accorgimento confermato: stampare prima solo `versione | data | n. voci` per le
+   prime 13 release dice subito quante ne copre la finestra.
+
 5. **Il `CHANGELOG.md` grezzo non ha date, la pagina docs sì.**
    `raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md` elenca le
    versioni ma non quando sono uscite: da solo non permette di applicare la
@@ -820,6 +907,9 @@ si pusha lo stesso commit su entrambi i riferimenti.
    Il 30/11/2026 (ISO week 49) idem: indice **sempre a `2026-w37`** (24 settimane,
    w13-w37 senza w31), e `2026-w45`...`2026-w49` tutte a 404. **Quattordicesima**
    esecuzione consecutiva senza contributo. Trattamento invariato.
+   Il 07/12/2026 (ISO week 50) idem: indice **sempre a `2026-w37`** (24 settimane, w13-w37
+   senza w31), e `2026-w46`...`2026-w50` tutte a 404. **Quindicesima** esecuzione consecutiva
+   senza contributo. Trattamento invariato.
    Morale invariata: la pagina della settimana corrente non c'e' quasi mai.
    Controllarla, ma ricavare la sostanza dal changelog grezzo, che e' completo e
    datato.
