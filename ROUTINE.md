@@ -172,6 +172,41 @@ Note pratiche raccolte il 09/11:
   rispetto alle guide introduttive: queste categorie sono da saltare a vista, non da
   valutare. Lo score non lo sa.
 
+## FONTE NUOVA: `claude.com/changelog` (scoperta il 14/12/2026)
+
+**La scoperta piu' utile da settimane.** Mentre si cercava di leggere un post del blog
+e' saltato fuori che esiste `https://claude.com/changelog`, che da qui **risponde 200 e
+serve contenuto vero** (771 KB il 14/12). Non e' il changelog di Claude Code: e' il
+changelog *di prodotto* di Anthropic, e copre cose che nel changelog di Claude Code
+**non ci sono**.
+
+- L'indice si parsa con lo stesso metodo data-vicino-al-titolo del blog, e il 14/12 ha
+  dato **21 slug** con `r'/changelog/([a-z0-9\-]+)'` — a differenza del blog, qui gli
+  slug **ci sono**.
+- Le singole pagine `claude.com/changelog/<slug>` rispondono **200 con il testo vero**.
+  `urllib` prende l'HTML ma il payload Next non si parsa con la regex dei `"children"`:
+  **`WebFetch` sulla pagina funziona** ed e' la via piu' rapida per leggerne il contenuto.
+- `claude.com/changelog/rss` da' **404**: niente feed.
+- Esiste un riepilogo settimanale, slug `also-shipped-december-7-2026`, intitolato
+  «Also shipped this week: December 7–11», diviso per pubblico (For developers / For
+  admins). **E' il candidato naturale a sostituire `whats-new`**, che non contribuisce
+  da sedici settimane. Da controllare ogni settimana con lo slug del lunedi' della
+  settimana coperta.
+- Prova che aggiunge valore: il 14/12 la voce «Get back a conversation you cleared»
+  (annullare un `/clear` nell'app desktop) **non era** in nessuna delle cinque release
+  del changelog di Claude Code in finestra. Senza questa fonte sarebbe stata persa.
+- Da valutare se metterla in `check_sources.py` come settima fonte.
+
+**Secondo ritrovamento, piu' fragile:** `https://claude.com/blog/async-tools` ha risposto
+**200 con il testo vero del post** (570 KB, `<title>` corretto). Quindi la regola «i post
+nuovi su `claude.com/blog/<slug>` danno 404» **non e' assoluta**. Ma gli slug presi
+dall'indice (`unhobbling-agent-harnesses`, `our-prs-doubled-every-45-days`) hanno dato
+404 su `claude.com` e 403 su `claude.dev`: lo slug che ha funzionato (`async-tools`) non
+veniva dall'indice, veniva da `WebSearch`. **Morale operativa: quando l'indice da' un
+titolo in finestra, cercarlo con `WebSearch` non serve solo a ricavare il contenuto, ma
+anche a scoprire lo slug vero, che puo' essere diverso da quello degli `href`.** Vale la
+pena tentare `claude.com/blog/<slug-da-websearch>` prima di dichiarare il post illeggibile.
+
 ## Watchlist — repo e autori da controllare sempre
 
 La ricerca per keyword su GitHub è inaffidabile per la scoperta: ordina per
@@ -235,6 +270,31 @@ una frase in mail e basta. Applicando il filtro per `type` (via `workshop`, `coh
 **2** arretrati buoni, quindi **l'esaurimento e' atteso alla prossima esecuzione o a quella
 dopo**. Quando capita: la sezione si omette, niente ripescaggi, e non va annunciato ogni
 settimana.
+
+**14/12/2026 — nessun post in finestra, e il pool di arretrati si e' ESAURITO.**
+L'indice e' sempre a **37** voci e l'ultimo post resta quello del 24/11, gia' mandato: terza
+settimana di fila senza niente in finestra. Applicando i filtri noti (via `workshop`, `cohort`,
+`skill-changelog`, data >= 2026-02-01, fuori ledger) restavano **esattamente 2** candidati, come
+previsto il 07/12: `skills-grilling` e `skills-teach`. Mandati entrambi (verificati con una GET,
+200, `datePublished` 2026-07-07 per tutti e due). Ledger a **34** voci.
+**Da qui in avanti il pool e' a zero**: salvo nuovi post, la sezione dei recuperi **si omette e
+basta** — niente ripescaggi dal ledger, niente voci marginali, e **non va annunciato ogni
+settimana**. Resta invece la parte viva della sezione: i **commit di `mattpocock/skills`** (vedi
+sotto), che sono la stessa sostanza dei suoi post e non si esauriscono.
+Criterio usato per i due ultimi: `/grilling` perche' e' la **primitiva sotto** `/grill-with-docs`
+mandato la settimana prima, ed e' stata toccata in settimana (#1574); `/teach` perche' il
+meccanismo interessante non e' il contenuto didattico ma **la directory come stato di un percorso
+lungo**. Nota: il ledger conteneva gia' `learn-anything-with-my-teach-skill` (l'*articolo* su
+/teach, mandato il 24/08) — e' una risorsa diversa dalla pagina della skill, ma la sovrapposizione
+va dichiarata in mail, come e' stato fatto.
+
+**14/12/2026 — `track_mp_skills.py` non basta a coprire Matt Pocock.** Lo script ha detto
+«nessuna novita', ancora alla 1.3.2», ma `search_commits` su `repo:mattpocock/skills` ha
+restituito **10 commit** in finestra, tutti suoi e tutti sostanziali, incluso
+**«Make AGENTS.md the instructions file, drop the CLAUDE.md symlink» (#1583)**, che e' la notizia
+piu' rilevante al profilo di tutta la sezione. **Morale: quando lo script dice che non c'e' una
+release nuova, NON concludere che il repo e' fermo — guardare i commit.** E' il Passo 1b che
+salva la sezione, non il Passo 1d.
 
 **07/12/2026 — la data dell'indice e quella della pagina possono divergere di mesi.**
 `skills-prototype` ha `published_at_timestamp` = **2026-07-06** nell'indice di `/posts`, ma il
@@ -613,6 +673,21 @@ claude/blissful-ptolemy-zkpqg5` + `checkout -B` e via. I ledger contenevano le v
 (ultima `Data Invio` esattamente di sette giorni prima): nessun recupero. Il branch designato
 era **vergine**, quindi anche qui si pusha lo stesso commit su entrambi i riferimenti.
 
+### 14/12/2026 — nona volta, invariata, e una nota sul branch designato
+
+Il container e' partito su `claude/sleepy-curie-lumm5h` con **solo `README.md`** e `main` fermo a
+`Initial commit`: il caso normale, nona volta documentata. `git ls-remote origin` ha mostrato 11
+rami, con `claude/blissful-ptolemy-zkpqg5` e `claude/sleepy-curie-i24s3y` sullo **stesso** SHA
+(`b65e248`), cioe' il doppio push del 07/12 aveva funzionato. `git fetch origin
+claude/blissful-ptolemy-zkpqg5` + `checkout -B` e via; i ledger contenevano le voci del 07/12
+(ultima `Data Invio` esattamente di sette giorni prima): nessun recupero da fare.
+Anche questa volta il branch designato era vergine, quindi stesso commit pushato su entrambi i
+riferimenti.
+**Nota utile per le prossime volte:** il prompt della routine nomina
+`claude/blissful-ptolemy-zkpqg5`, mentre l'ambiente designa un `claude/sleepy-curie-*` nuovo ogni
+volta. Non sono in conflitto: la memoria **deve** stare su blissful-ptolemy perche' e' l'unico
+nome stabile fra un'esecuzione e l'altra, e il ramo designato si serve con lo stesso commit.
+
 ## Limiti dell'ambiente (verificati il 24/08/2026)
 
 0. **La classificazione di sicurezza di auto mode può andare in timeout** e
@@ -831,6 +906,14 @@ era **vergine**, quindi anche qui si pusha lo stesso commit su entrambi i riferi
    Secondo accorgimento confermato: stampare prima solo `versione | data | n. voci` per le
    prime 13 release dice subito quante ne copre la finestra.
 
+   **14/12/2026 — finestra di cinque release e boundary risolto a costo zero.**
+   In finestra: 2.1.339 (07/12), 2.1.340 (08/12), 2.1.341 (09/12), 2.1.345 (10/12),
+   2.1.346 (11/12): **476 voci**, **190** pertinenti con la stessa regex (40%, un filo
+   sopra il 25-36% noto). Mancano dai docs la 2.1.338 e le 2.1.342-344. Il boundary si e'
+   risolto **senza nessuna chiamata a Gmail**: questa stessa `ROUTINE.md` annotava che il
+   digest del 07/12 si era fermato a **2.1.337**. La nota del 07/12 («continuare ad
+   annotarle qui») ha pagato subito: conviene mantenere l'abitudine.
+
 5. **Il `CHANGELOG.md` grezzo non ha date, la pagina docs sì.**
    `raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md` elenca le
    versioni ma non quando sono uscite: da solo non permette di applicare la
@@ -910,6 +993,10 @@ era **vergine**, quindi anche qui si pusha lo stesso commit su entrambi i riferi
    Il 07/12/2026 (ISO week 50) idem: indice **sempre a `2026-w37`** (24 settimane, w13-w37
    senza w31), e `2026-w46`...`2026-w50` tutte a 404. **Quindicesima** esecuzione consecutiva
    senza contributo. Trattamento invariato.
+   Il 14/12/2026 (ISO week 51) idem: indice **sempre a `2026-w37`** (24 settimane), e
+   `2026-w47`...`2026-w51` tutte a 404. **Sedicesima** esecuzione consecutiva senza
+   contributo. **Novita': esiste un possibile rimpiazzo**, il riepilogo settimanale «Also
+   shipped this week» su `claude.com/changelog` — vedi la sezione sulla fonte nuova.
    Morale invariata: la pagina della settimana corrente non c'e' quasi mai.
    Controllarla, ma ricavare la sostanza dal changelog grezzo, che e' completo e
    datato.
